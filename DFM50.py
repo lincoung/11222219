@@ -41,7 +41,7 @@ def predict_strength(age, s_value, t0, fc28):
 def main():
     # 平均強度依序對應 1、3、7、14、28 天
     ages_days = [1, 3, 7, 14, 28]
-    mean_strengths = [62.67, 269.67, 415.67, 446.00, 475.33]
+    mean_strengths = [6.27, 26.97, 41.57, 44.60, 47.53]
 
     t0 = 1
     fc28 = float(input("請輸入 28 天設計強度 fc28 (MPa)："))
@@ -133,7 +133,7 @@ def main():
 
     plt.title("28-Day Average vs. Design Strength Model (DFM50)")
     plt.xlabel("Age (days)")
-    plt.ylabel("Compressive Strength (kgf/cm^2)")
+    plt.ylabel("Compressive Strength (MPa)")
     plt.xticks(ages_days)
     plt.grid(True, linestyle="--", alpha=0.5)
     plt.legend()

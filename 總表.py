@@ -47,12 +47,12 @@ def predict_strength(age, s_value, t0, fc28):
 def main():
     ages_days = [1, 3, 7, 14, 28]
     mixtures = {
-        "T": [130.6667, 173.6667, 229.3333, 320.3333, 353.0],
-        "DFM50": [62.67, 269.67, 415.67, 446.00, 475.33],
-        "FM50": [0.00, 164.67, 201.00, 213.67, 370.33],
-        "DT": [254.00, 393.33, 479.67, 520.67, 536.00],
-        "DM50": [155.67, 454.67, 545.00, 581.00, 596.67],
-        "M50": [31.67, 235.67, 268.00, 471.33, 539.67],
+        "T": [13.07, 17.37, 20.23, 32.03, 35.30],
+        "DFM50": [3.17, 23.57, 26.80, 47.13, 53.97],
+        "FM50": [0.00, 16.47, 20.10, 21.37, 37.03],
+        "DT": [25.40, 39.33, 47.97, 52.07, 53.60],
+        "DM50": [15.57, 45.47, 54.50, 58.10, 59.67],
+        "M50": [3.17, 23.57, 26.80, 47.13, 53.97],
     }
 
     t0 = 1
@@ -95,7 +95,7 @@ def main():
                 xytext=label_offset,
                 textcoords="offset points",
                 ha="center",
-                fontsize=8,
+                fontsize=11,
             )
         print(
             f"{name}: 28 天平均強度 = {average_fc28:.4f}, "
@@ -104,8 +104,9 @@ def main():
 
     plt.title("Six Mixtures: Age-Average Data and Model Curves")
     plt.xlabel("Age (days)")
-    plt.ylabel("Compressive Strength (kgf/cm^2)")
-    plt.xticks(ages_days)
+    plt.ylabel("Compressive Strength (MPa)")
+    plt.xticks(ages_days, fontsize=11)
+    plt.yticks(fontsize=11)
     plt.grid(True, linestyle="--", alpha=0.5)
     plt.legend(ncol=2, fontsize=8)
     plt.tight_layout()

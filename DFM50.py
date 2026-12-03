@@ -42,6 +42,7 @@ def main():
     # 平均強度依序對應 1、3、7、14、28 天
     ages_days = [1, 3, 7, 14, 28]
     mean_strengths = [6.27, 26.97, 41.57, 44.60, 47.53]
+    age_28_measurements = [32.5, 28.6, 28.8, 31.1]
 
     t0 = 1
     fc28 = float(input("請輸入 28 天設計強度 fc28 (MPa)："))
@@ -87,14 +88,17 @@ def main():
             f"預測值 {predicted:>9.4f} MPa"
         )
 
+    average_color = "#1f77b4"
+    design_color = "#ff7f0e"
     plt.figure(figsize=(9, 6))
     plt.plot(
         smooth_ages,
         average_curve_strengths,
+        color=average_color,
         linewidth=2,
         linestyle="--",
         label=(
-            f"Model using 28-day average ({average_fc28:g}), "
+            f"Water-cured average model ({average_fc28:g}), "
             f"S = {average_s_value:.6f}"
         ),
     )
@@ -103,15 +107,26 @@ def main():
         mean_strengths,
         marker="o",
         s=55,
-        label="Measured average",
+        color=average_color,
+        label="Water-cured average data points",
         zorder=3,
+    )
+    plt.scatter(
+        [28] * len(age_28_measurements),
+        age_28_measurements,
+        marker="D",
+        s=45,
+        color="#9467bd",
+        label="28-day measured strengths",
+        zorder=4,
     )
     plt.plot(
         smooth_ages,
         design_curve_strengths,
+        color=design_color,
         linewidth=2,
         label=(
-            f"Model using 28-day design strength ({fc28:g}), "
+            f"Design-strength model ({fc28:g}), "
             f"S = {design_s_value:.6f}"
         ),
     )
@@ -120,26 +135,39 @@ def main():
         predicted_strengths,
         marker="s",
         s=45,
-        label="Predicted values at test ages",
+        color=design_color,
+        label="Design strength at test ages",
         zorder=3,
     )
 
     for age, strength in zip(ages_days, mean_strengths):
-        plt.annotate(f"{strength:.1f}", (age, strength), xytext=(0, 8),
+        offset = (0, 18) if age == 28 else (0, 8)
+        plt.annotate(f"{strength:.1f}", (age, strength), xytext=offset,
                      textcoords="offset points", ha="center")
+    label_offsets = [(-42, 12), (42, 12), (-42, -12), (42, 24)]
+    for strength, label_offset in zip(age_28_measurements, label_offsets):
+        plt.annotate(
+            f"{strength:.1f}",
+            (28, strength),
+            xytext=label_offset,
+            textcoords="offset points",
+            ha="right",
+        )
     for age, strength in zip(ages_days, predicted_strengths):
-        plt.annotate(f"{strength:.1f}", (age, strength), xytext=(0, -14),
+        offset = (0, -20) if age == 28 else (0, -14)
+        plt.annotate(f"{strength:.1f}", (age, strength), xytext=offset,
                      textcoords="offset points", ha="center")
 
-    plt.title("28-Day Average vs. Design Strength Model (DFM50)")
+    plt.title("Water-Cured Average vs. Design Strength Model (DFM50)")
     plt.xlabel("Age (days)")
     plt.ylabel("Compressive Strength (MPa)")
     plt.xticks(ages_days)
+    plt.xlim(right=30)
     plt.grid(True, linestyle="--", alpha=0.5)
     plt.legend()
     plt.tight_layout()
 
-    output_path = Path(__file__).with_name("平均值與預測值.png")
+    output_path = Path(__file__).with_name("DFM50_平均值與預測值.png")
     plt.savefig(output_path, dpi=150)
     print(f"\n圖表已儲存至：{output_path}")
     plt.show()

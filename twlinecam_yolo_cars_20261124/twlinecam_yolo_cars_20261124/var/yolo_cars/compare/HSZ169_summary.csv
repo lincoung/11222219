@@ -1,0 +1,4 @@
+model,imgsz,conf,frames,avg_vehicles_per_frame,total_car,total_motorcycle,total_bus,total_truck,avg_infer_ms,output
+yolov8n,1280,0.35,600,6.83,3491,517,0,93,8.4,/Volumes/g-raid/Olympus/CTNotebook/var/yolo_cars/compare/HSZ169_yolov8n.mov
+yolov8m,1280,0.35,600,10.54,4785,1516,0,21,24.2,/Volumes/g-raid/Olympus/CTNotebook/var/yolo_cars/compare/HSZ169_yolov8m.mov
+yolo11m,1280,0.35,600,11.48,5358,1531,0,2,27.7,/Volumes/g-raid/Olympus/CTNotebook/var/yolo_cars/compare/HSZ169_yolo11m.mov

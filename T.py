@@ -42,21 +42,9 @@ def main():
     # 平均強度依序對應 1、3、7、14、28 天
     ages_days = [1, 3, 7, 14, 28]
     mean_strengths = [13.07, 17.37, 20.23, 32.03, 35.30]
-    steam_curing_age = 35
-    steam_curing_strength = 25.8
-
     t0 = 1
-    fc28 = float(input("請輸入 28 天設計強度 fc28 (MPa)："))
-    if fc28 <= 0:
-        raise ValueError("28 天設計強度必須大於 0。")
-
     average_fc28 = mean_strengths[-1]
     average_s_value = fit_s(ages_days, mean_strengths, t0, average_fc28)
-    design_s_value = fit_s(ages_days, mean_strengths, t0, fc28)
-    predicted_strengths = [
-        predict_strength(age, design_s_value, t0, fc28)
-        for age in ages_days
-    ]
     smooth_ages = [
         ages_days[0] + (ages_days[-1] - ages_days[0]) * index / 499
         for index in range(500)
@@ -65,27 +53,20 @@ def main():
         predict_strength(age, average_s_value, t0, average_fc28)
         for age in smooth_ages
     ]
-    design_curve_strengths = [
-        predict_strength(age, design_s_value, t0, fc28)
-        for age in smooth_ages
-    ]
 
     print(f"\n28 天平均強度 = {average_fc28:.4f} MPa")
-    print(f"\n28 天設計強度 fc28 = {fc28:.4f} MPa")
     print(f"平均強度曲線反推參數 S = {average_s_value:.6f}")
-    print(f"設計強度曲線反推參數 S = {design_s_value:.6f}")
-    print("\n各齡期實測平均值與模型預測值：")
-    for age, measured, predicted in zip(
-        ages_days, mean_strengths, predicted_strengths
-    ):
+    print("\n各齡期實驗平均值與模型預測值：")
+    for age, measured in zip(ages_days, mean_strengths):
+        predicted = predict_strength(
+            age, average_s_value, t0, average_fc28
+        )
         print(
             f"{age:>2} 天：平均值 {measured:>9.4f} MPa，"
             f"預測值 {predicted:>9.4f} MPa"
         )
 
     average_color = "#1f77b4"
-    design_color = "#ff7f0e"
-    steam_curing_color = "#9467bd"
 
     plt.figure(figsize=(9, 6))
     plt.plot(
@@ -108,53 +89,15 @@ def main():
         label="Water-cured average data points",
         zorder=3,
     )
-    plt.scatter(
-        [steam_curing_age],
-        [steam_curing_strength],
-        marker="D",
-        s=60,
-        color=steam_curing_color,
-        label="Steam-cured concrete",
-        zorder=4,
-    )
-    plt.plot(
-        smooth_ages,
-        design_curve_strengths,
-        color=design_color,
-        linewidth=2,
-        label=(
-            f"Design-strength model ({fc28:g}), "
-            f"S = {design_s_value:.6f}"
-        ),
-    )
-    plt.scatter(
-        ages_days,
-        predicted_strengths,
-        marker="s",
-        s=45,
-        color=design_color,
-        label="Design strength at test ages",
-        zorder=3,
-    )
 
     for age, strength in zip(ages_days, mean_strengths):
         plt.annotate(f"{strength:.1f}", (age, strength), xytext=(0, 8),
                      textcoords="offset points", ha="center")
-    plt.annotate(
-        f"{steam_curing_strength:.1f}",
-        (steam_curing_age, steam_curing_strength),
-        xytext=(0, 8),
-        textcoords="offset points",
-        ha="center",
-    )
-    for age, strength in zip(ages_days, predicted_strengths):
-        plt.annotate(f"{strength:.1f}", (age, strength), xytext=(0, -14),
-                     textcoords="offset points", ha="center")
 
-    plt.title("Water-Cured Average vs. Design Strength Model (T)")
+    plt.title("Experimental Average Strength Model (T)")
     plt.xlabel("Age (days)")
     plt.ylabel("Compressive Strength (MPa)")
-    plt.xticks(ages_days + [steam_curing_age])
+    plt.xticks(ages_days)
     plt.grid(True, linestyle="--", alpha=0.5)
     plt.legend()
     plt.tight_layout()

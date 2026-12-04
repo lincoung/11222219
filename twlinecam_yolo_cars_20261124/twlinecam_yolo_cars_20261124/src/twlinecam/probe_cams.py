@@ -29,7 +29,7 @@ import ffmpeg_utils  # noqa: E402
 import streamtype  # noqa: E402
 
 FIELDS = [
-    "id", "name", "lat", "lon", "stream_type", "status", "frames", "duration_sec", "width", "height",
+    "id", "name", "location", "lat", "lon", "stream_type", "status", "frames", "duration_sec", "width", "height",
     "mean_diff", "first_shot", "last_shot", "error", "stream_url", "checked_at",
 ]
 _SHOWINFO_RE = re.compile(r"Parsed_showinfo.*\bn:\s*\d+")
@@ -93,12 +93,19 @@ def last_error_line(stderr: str) -> str:
 def probe_one(cam: dict, ffmpeg: str, shots: Path, opts: argparse.Namespace,
               host_locks: dict[str, threading.Semaphore]) -> dict:
     result = {
-        "id": cam["id"], "name": cam["name"], "lat": cam.get("lat"), "lon": cam.get("lon"),
+        "id": cam["id"], "name": cam["name"], "location": cam.get("location", ""),
+        "lat": cam.get("lat"), "lon": cam.get("lon"),
         "stream_type": cam["stream_type"], "status": "error", "frames": 0, "duration_sec": 0.0, "width": None, "height": None,
         "mean_diff": None, "first_shot": "", "last_shot": "", "error": "",
         "stream_url": cam["stream_url"], "checked_at": "",
     }
-    url = cam["stream_url"]
+    url = (cam.get("stream_url") or "").strip()
+    if not url:
+        result["status"] = "untested"
+        result["error"] = "資料來源未提供串流網址"
+        result["checked_at"] = datetime.now().astimezone().isoformat(timespec="seconds")
+        return result
+
     host = urlparse(url).netloc
     with host_locks[host]:
         started = time.monotonic()
@@ -170,10 +177,6 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--id", action="append", help="只測指定 ID，可重複")
     opts = ap.parse_args(argv)
 
-    ffmpeg = ffmpeg_utils.find_tool("ffmpeg")
-    if ffmpeg is None:
-        print("找不到 FFmpeg。macOS 可先執行：brew install ffmpeg", file=sys.stderr)
-        return 1
     if not opts.input.is_file():
         print(f"找不到清單：{opts.input}。請先執行 bin/twlinecam_list.py", file=sys.stderr)
         return 1
@@ -187,8 +190,14 @@ def main(argv: list[str] | None = None) -> int:
         print("沒有要檢測的攝影機。", file=sys.stderr)
         return 1
 
+    ffmpeg = ffmpeg_utils.find_tool("ffmpeg") or ""
+    needs_ffmpeg = any((cam.get("stream_url") or "").strip() for cam in cams)
+    if needs_ffmpeg and not ffmpeg:
+        print("找不到 FFmpeg。macOS 可先執行：brew install ffmpeg", file=sys.stderr)
+        return 1
+
     stamp = datetime.now().astimezone().strftime("%Y%m%d_%H%M%S")
-    out_dir = root / f"probe_{stamp}"
+    out_dir = opts.input.parent / f"probe_{stamp}"
     shots = out_dir / "shots"
     shots.mkdir(parents=True, exist_ok=True)
     host_locks = {
@@ -209,6 +218,7 @@ def main(argv: list[str] | None = None) -> int:
                 except Exception as exc:  # 單台失敗不得中斷整體
                     res = {k: "" for k in FIELDS}
                     res.update(id=cam["id"], name=cam["name"], stream_type=cam["stream_type"],
+                               location=cam.get("location", ""),
                                status="error", error=f"{type(exc).__name__}: {exc}"[:200],
                                stream_url=cam["stream_url"])
                 results[cam["id"]] = res

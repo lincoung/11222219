@@ -1,3 +1,4 @@
+import argparse
 import sys
 from pathlib import Path
 
@@ -37,6 +38,23 @@ def test_last_error_line():
 
 def test_detect_type_keeps_known_type_without_network():
     assert probe_cams.detect_type("https://x/y", "mjpeg") == ("mjpeg", "")
+
+
+def test_missing_stream_url_is_untested(tmp_path):
+    cam = {
+        "id": "KHC000027",
+        "name": "路口",
+        "city": "高雄市",
+        "location": "高雄市某路口",
+        "lat": None,
+        "lon": None,
+        "stream_type": "unknown",
+        "stream_url": "",
+    }
+    opts = argparse.Namespace(seconds=2.0, min_frames=2, freeze_threshold=0.3)
+    result = probe_cams.probe_one(cam, "", tmp_path, opts, {})
+    assert result["status"] == "untested"
+    assert result["error"] == "資料來源未提供串流網址"
 
 
 def test_input_args():

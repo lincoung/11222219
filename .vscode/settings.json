@@ -1,5 +1,8 @@
 {
   "code-runner.runInTerminal": true,
   "python.defaultInterpreterPath": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
-  "python.terminal.activateEnvironment": true
+  "python.terminal.activateEnvironment": true,
+  "python.analysis.extraPaths": [
+    "./twlinecam_yolo_cars_20261124/twlinecam_yolo_cars_20261124/src/twlinecam"
+  ]
 }

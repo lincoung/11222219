@@ -20,6 +20,10 @@ brew install ffmpeg        # 取流、錄影需要
 |---|---|
 | `bin/twlinecam_list.py` | 從 livecam.tw 抓新竹市攝影機清單 → `var/twlinecam/hsinchu_cams.{json,csv}` |
 | `bin/twlinecam_list_twlive.py` | 從 tw.live 抓新竹市攝影機清單（純 HTTP，livecam.tw 被擋時用；沿用上次快取，`--refresh` 全部重抓） → `var/twlinecam/hsinchu_cams.{json,csv}` |
+| `bin/twlinecam_list_taipei_twlive.py` | 從 tw.live 抓台北市各行政區攝影機清單 → `var/twlinecam/taipei/taipei_cams.{json,csv}` |
+| `bin/twlinecam_list_kaohsiung_twlive.py` | 從 tw.live 抓高雄市各行政區攝影機清單 → `var/twlinecam/kaohsiung/kaohsiung_cams.{json,csv}` |
+| `bin/twlinecam_list_taipei_official.py` | 從台北市政府開放資料抓位置與 WGS84 座標；未提供串流網址 → `var/twlinecam/taipei/` |
+| `bin/twlinecam_list_kaohsiung_official.py` | 從高雄市政府開放資料抓設備位置；未提供串流網址 → `var/twlinecam/kaohsiung/` |
 | `bin/twlinecam_probe.py` | 逐台取流檢測是否有畫面（`--limit`、`--id`） → `var/twlinecam/probe_<時間>/` |
 | `bin/twlinecam_map.py` | 把攝影機清單與檢測狀態畫成地圖 PNG（左地圖、右清單；含科學園區輪廓與國道） → `var/twlinecam/cams_map_<時間>.png` |
 | `bin/yolo_cars_compare.py` | 用多個 YOLO 模型偵測同一段影片，各輸出一支標好車輛框的影片 → `var/yolo_cars/compare/` |

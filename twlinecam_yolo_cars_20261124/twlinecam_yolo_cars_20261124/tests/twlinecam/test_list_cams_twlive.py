@@ -1,5 +1,7 @@
+import urllib.error
 import sys
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src" / "twlinecam"))
 
@@ -33,11 +35,52 @@ def test_parse_city_page():
     assert list_cams.parse_city_page("<html></html>") == []
 
 
+def test_parse_district_pages():
+    html = """
+    <a href="/city/taipeicity/zhongzheng/">
+      <p class="phw-hub-card__title">中正區</p></a>
+    <a href="/city/taipeicity/daan/">
+      <p class="phw-hub-card__title">大安區</p></a>
+    <a href="/city/taipeicity/zhongzheng/">
+      <p class="phw-hub-card__title">重複區</p></a>
+    """
+    assert list_cams.parse_district_pages(html) == [
+        ("中正區", "/city/taipeicity/zhongzheng/"),
+        ("大安區", "/city/taipeicity/daan/"),
+    ]
+
+
+def test_fetch_html_reports_cloudflare_challenge():
+    error = urllib.error.HTTPError(
+        "https://tw.live/", 403, "Forbidden", {"Cf-Mitigated": "challenge"}, None
+    )
+    with patch("list_cams_twlive.urllib.request.urlopen", side_effect=error):
+        try:
+            list_cams.fetch_html("https://tw.live/")
+        except RuntimeError as exc:
+            assert "Cloudflare challenge" in str(exc)
+        else:
+            raise AssertionError("Cloudflare challenge should be reported")
+
+
 def test_parse_cam_page():
     d = list_cams.parse_cam_page(CAM_HTML)
     assert d["district"] == "北區"
     assert (d["lat"], d["lon"]) == (24.804961, 120.966084)
     assert d["stream_url"] == "https://nvr2.example/zms?monitor=36&user=viewer&pass=--"
+
+
+def test_parse_cam_page_extracts_city_stream_url():
+    html = """
+    <title>008-水源快師大即時影像-台北市中正區 - 即時影像監視器</title>
+    <script type="application/ld+json">
+    {"@type": "VideoObject",
+     "contentUrl": "https://hls.example/live/index.html?id=008"}
+    </script>
+    """
+    d = list_cams.parse_cam_page(html)
+    assert d["district"] == "中正區"
+    assert d["stream_url"] == "https://hls.example/live/index.html?id=008"
 
 
 def test_parse_cam_page_missing_or_out_of_range():

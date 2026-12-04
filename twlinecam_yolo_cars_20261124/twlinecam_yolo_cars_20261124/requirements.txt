@@ -1,0 +1,20 @@
+# twlinecam + yolo_cars 相依套件：pip install -r requirements.txt
+
+# 共用
+requests>=2.31
+certifi>=2024.2.2
+numpy>=1.26
+Pillow>=10
+matplotlib>=3.8
+
+# src/twlinecam（livecam.tw 攝影機清單）；首次需執行 python -m playwright install chromium
+playwright>=1.40
+
+# src/yolo_cars（錄影、YOLO 車輛偵測）
+opencv-python>=4.8
+ultralytics>=8.0
+
+# 測試
+pytest>=8
+
+# 另需系統安裝 ffmpeg（macOS：brew install ffmpeg）

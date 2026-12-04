@@ -1,0 +1,12 @@
+{
+    "python.analysis.extraPaths": [
+        "./twlinecam_yolo_cars_20261124/src/twlinecam"
+    ],
+    "python-envs.pythonProjects": [
+        {
+            "path": ".",
+            "envManager": "ms-python.python:venv",
+            "packageManager": "ms-python.python:pip"
+        }
+    ]
+}

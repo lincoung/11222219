@@ -38,115 +38,65 @@ def predict_strength(age, s_value, t0, fc28):
     return math.exp(s_value * factor) * fc28
 
 
-def fit_average_logarithmic_regression(ages, strengths):
-    """使用最小平方法計算對數迴歸 y = a * ln(x) + b。"""
-    if len(ages) != len(strengths):
-        raise ValueError("齡期數量必須與平均強度數量相同。")
-    if any(age <= 0 for age in ages):
-        raise ValueError("齡期必須大於 0。")
-
-    log_ages = [math.log(age) for age in ages]
-    mean_log_age = sum(log_ages) / len(log_ages)
-    mean_strength = sum(strengths) / len(strengths)
-    denominator = sum((log_age - mean_log_age) ** 2 for log_age in log_ages)
-    if denominator == 0:
-        raise ValueError("齡期資料無法用來建立迴歸線。")
-
-    a_value = sum(
-        (log_age - mean_log_age) * (strength - mean_strength)
-        for log_age, strength in zip(log_ages, strengths)
-    ) / denominator
-    b_value = mean_strength - a_value * mean_log_age
-    return a_value, b_value
-
-
 def main():
     # 平均強度依序對應 1、3、7、14、28 天
     ages_days = [1, 3, 7, 14, 28]
-    mean_strengths = [130.6667, 173.6667, 229.3333, 320.3333, 353]
-
+    mean_strengths = [13.07, 17.37, 20.23, 32.03, 35.30]
     t0 = 1
-    fc28 = float(input("請輸入 28 天設計強度 fc28 (MPa)："))
-    if fc28 <= 0:
-        raise ValueError("28 天設計強度必須大於 0。")
-
-    s_value = fit_s(ages_days, mean_strengths, t0, fc28)
-    predicted_strengths = [
-        predict_strength(age, s_value, t0, fc28)
-        for age in ages_days
-    ]
+    average_fc28 = mean_strengths[-1]
+    average_s_value = fit_s(ages_days, mean_strengths, t0, average_fc28)
     smooth_ages = [
         ages_days[0] + (ages_days[-1] - ages_days[0]) * index / 499
         for index in range(500)
     ]
-    smooth_predictions = [
-        predict_strength(age, s_value, t0, fc28)
-        for age in smooth_ages
-    ]
-    regression_a, regression_b = fit_average_logarithmic_regression(
-        ages_days, mean_strengths
-    )
-    average_regression_strengths = [
-        regression_a * math.log(age) + regression_b
+    average_curve_strengths = [
+        predict_strength(age, average_s_value, t0, average_fc28)
         for age in smooth_ages
     ]
 
-    print(f"\n28 天設計強度 fc28 = {fc28:.4f} MPa")
-    print(f"反推共同參數 S = {s_value:.6f}")
-    print(
-        f"平均值對數迴歸：y = {regression_a:.6f} "
-        f"* ln(x) + {regression_b:.6f}"
-    )
-    print("\n各齡期實測平均值與模型預測值：")
-    for age, measured, predicted in zip(
-        ages_days, mean_strengths, predicted_strengths
-    ):
+    print(f"\n28 天平均強度 = {average_fc28:.4f} MPa")
+    print(f"平均強度曲線反推參數 S = {average_s_value:.6f}")
+    print("\n各齡期實驗平均值與模型預測值：")
+    for age, measured in zip(ages_days, mean_strengths):
+        predicted = predict_strength(
+            age, average_s_value, t0, average_fc28
+        )
         print(
             f"{age:>2} 天：平均值 {measured:>9.4f} MPa，"
             f"預測值 {predicted:>9.4f} MPa"
         )
 
+    average_color = "#1f77b4"
+
     plt.figure(figsize=(9, 6))
     plt.plot(
         smooth_ages,
-        average_regression_strengths,
+        average_curve_strengths,
+        color=average_color,
         linewidth=2,
         linestyle="--",
-        label="Measured average logarithmic regression",
+        label=(
+            f"Water-cured average model ({average_fc28:g}), "
+            f"S = {average_s_value:.6f}"
+        ),
     )
     plt.scatter(
         ages_days,
         mean_strengths,
         marker="o",
         s=55,
-        label="Measured average data points",
-        zorder=3,
-    )
-    plt.plot(
-        smooth_ages,
-        smooth_predictions,
-        linewidth=2,
-        label="Model prediction (formula)",
-    )
-    plt.scatter(
-        ages_days,
-        predicted_strengths,
-        marker="s",
-        s=45,
-        label="Predicted values at test ages",
+        color=average_color,
+        label="Water-cured average data points",
         zorder=3,
     )
 
     for age, strength in zip(ages_days, mean_strengths):
         plt.annotate(f"{strength:.1f}", (age, strength), xytext=(0, 8),
                      textcoords="offset points", ha="center")
-    for age, strength in zip(ages_days, predicted_strengths):
-        plt.annotate(f"{strength:.1f}", (age, strength), xytext=(0, -14),
-                     textcoords="offset points", ha="center")
 
-    plt.title("Measured Average vs. Model Prediction (T)")
+    plt.title("Experimental Average Strength Model (T)")
     plt.xlabel("Age (days)")
-    plt.ylabel("Compressive Strength (kgf/cm^2)")
+    plt.ylabel("Compressive Strength (MPa)")
     plt.xticks(ages_days)
     plt.grid(True, linestyle="--", alpha=0.5)
     plt.legend()

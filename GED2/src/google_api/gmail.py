@@ -86,6 +86,14 @@ class Gmail:
         """實際登入的信箱位址。"""
         return self._svc.users().getProfile(userId="me").execute()["emailAddress"]
 
+    def latest(self, limit: int = 10) -> list[Message]:
+        """取得最新的信件，並依 Gmail 的實際收信時間由新到舊排序。"""
+        if not 1 <= limit <= 500:
+            raise ValueError("limit 必須介於 1 到 500。")
+        response = self._svc.users().messages().list(userId="me", maxResults=limit).execute()
+        messages = [self.get(item["id"]) for item in response.get("messages", [])]
+        return sorted(messages, key=lambda message: message.received, reverse=True)
+
     def search(self, query: str) -> Iterator[str]:
         """依 Gmail 搜尋語法列出符合的 message ID。"""
         token = None

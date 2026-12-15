@@ -14,6 +14,13 @@ OAuth client、token 放在哪裡、格式是什麼，都寫在 `SETUP.md`。範
 
 ## 開始
 
+Windows（PowerShell）可使用以下方式建立虛擬環境並安裝套件：
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
 ```bash
 unzip bills_service_google_drive_20261205.zip -d my_project && cd my_project
 python3 -m venv .venv
@@ -25,7 +32,7 @@ brew install poppler          # task_gmail_bills 解析 PDF 需要 pdftotext
 
 所有程式都**以這個專案根目錄為工作目錄**執行：設定讀 `etc/`，輸出寫 `var/`（自動建立）。
 
-`bin/` 的一鍵程式可以直接 `./bin/xxx.py` 執行：若不是用 `.venv` 的 Python 啟動，會自動改用 `.venv/bin/python` 重新執行（所以要先建好 `.venv`）。
+`bin/` 的 Python 一鍵程式會依作業系統改用 `.venv/bin/python`（macOS/Linux）或 `.venv\Scripts\python.exe`（Windows）重新執行，所以要先建好 `.venv`。Windows 可用 PowerShell 執行 Gmail 登入與最新信件清單指令。
 
 ## 一鍵程式
 
@@ -33,6 +40,7 @@ brew install poppler          # task_gmail_bills 解析 PDF 需要 pdftotext
 |---|---|---|---|
 | `bin/package_clean_apple.sh [--dry-run] [--yes]` | 清除專案中的 AppleDouble `._*` 與 Finder `.DS_Store` 檔案；預設會先詢問確認 | 無 | 專案內檔案 |
 | `bin/google_api_login.py [帳號] [gmail\|drive]` | 列出各帳號登入狀態；登入或 `--logout` 某帳號的 Gmail／Drive | `etc/google_api.yaml` | 終端機、`~/.config/google_api/` |
+| `bin/task_gmail_latest.py [帳號]` | 列出最新 10 封信或搜尋信件並下載所選附件（預設 personal；VS Code 請用 Run Python File） | `etc/google_api.yaml` | `var/task_gmail_search/`、終端機 |
 | `bin/task_gmail_bills_list.py` | 只列出 Gmail 的帳單信，不下載也不改狀態（建議先跑這個確認設定） | `etc/task_gmail_bills.yaml` | 終端機 |
 | `bin/task_gmail_bills_fetch.py` | 下載並整理帳單 | `etc/task_gmail_bills.yaml` | `var/task_gmail_bills/<年-月>/` |
 | `bin/task_drive_sync_list.py [路徑] [-r]` | 列出 Drive 資料夾與 ID（唯讀），協助填設定檔；`--pairs` 檢查每一組 | `etc/task_drive_sync.yaml` | 終端機 |

@@ -81,7 +81,10 @@ def load(path: Path | None = None, base: Path | None = None) -> dict[str, Accoun
     if not path.is_absolute():
         path = base / path
     if not path.exists():
-        raise AccountError(f"找不到帳號設定檔：{path}（請在專案根目錄執行；第一次使用請先複製範例：cp home/users/etc/google_api.yaml etc/）")
+        raise AccountError(
+            f"找不到帳號設定檔：{path}（請在專案根目錄執行；"
+            "第一次使用請先將 home/users/etc/google_api.yaml 複製到 etc/google_api.yaml）"
+        )
     try:
         raw = yaml.safe_load(path.read_text(encoding="utf-8"))
     except yaml.YAMLError as exc:

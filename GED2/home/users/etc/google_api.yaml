@@ -1,0 +1,8 @@
+# 範例設定：複製到 etc/google_api.yaml 後，填入自己的帳號資訊。
+# OAuth client 與 token 都放在專案外的使用者設定目錄。
+client_secret: ~/.config/google_api/client_secret.json
+token_store: auto
+
+accounts:
+  personal:
+    email:

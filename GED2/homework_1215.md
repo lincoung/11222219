@@ -41,9 +41,33 @@
 
 登入後確認程式顯示的信箱是自己的帳號。程式使用 Gmail 唯讀權限，不會修改或刪除信件。測試中的應用程式，其登入 token 約 7 天可能需要重新授權；這是正常情況。
 
+### Windows（PowerShell）執行方式
+
+在 GED 專案根目錄開啟 PowerShell，建立 Python 環境並安裝套件：
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+New-Item -ItemType Directory -Force .\etc, "$HOME\.config\google_api" | Out-Null
+if (-not (Test-Path .\etc\google_api.yaml)) {
+    Copy-Item .\home\users\etc\google_api.yaml .\etc\google_api.yaml
+}
+```
+
+將下載的 OAuth JSON 放到 `$HOME\.config\google_api\client_secret.json`，並編輯 `etc\google_api.yaml`，把 `personal` 和 email 改成自己的帳號設定。接著以虛擬環境的 Python 執行：
+
+```powershell
+.\.venv\Scripts\python.exe .\bin\google_api_login.py personal gmail
+.\.venv\Scripts\python.exe .\bin\task_gmail_latest.py personal
+```
+
+完成上述設定後，在 VS Code 開啟 `bin/task_gmail_latest.py`，按右上角「Run Python File」播放按鈕即可執行；預設使用 `personal` 帳號，不必輸入命令或參數。第一次執行會開啟 Google 登入頁面，完成授權後可在終端機選擇功能。請使用 Python 擴充套件的「Run Python File」，不要使用不支援互動輸入的 Code Runner 輸出面板。
+
+執行後選擇 `1` 列出最新 10 封信，或選擇 `2` 搜尋信件。搜尋模式會提示輸入關鍵字及 Gmail 搜尋條件，列出符合信件與附件；輸入附件編號（例如 `1,3`）下載選取項目，輸入 `all` 下載全部附件，直接按 Enter 則不下載。附件會存到 `var/task_gmail_search/`。
+
 ## 作業一：列出最新的 10 封信
 
-使用老師提供的 GED 範例程式連接自己的 Gmail，列出依收信時間排序最新的 10 封信。若信箱中不足 10 封，則列出所有可找到的信件。
+使用 `bin/task_gmail_latest.py` 連接自己的 Gmail，選擇功能 `1` 後列出依收信時間排序最新的 10 封信。若信箱中不足 10 封，則列出所有可找到的信件。
 
 每封信至少顯示：
 
@@ -58,6 +82,7 @@
 ## 作業二：以關鍵字搜尋信件並下載附件
 
 使用 Gmail 搜尋功能，以一個或多個關鍵字找出符合條件的信件，再下載搜尋結果中的附件。
+在 Windows 上使用 VS Code 執行 `bin/task_gmail_latest.py`，選擇功能 `2`，依提示輸入搜尋條件並選擇要下載的附件。
 
 ### 操作步驟
 

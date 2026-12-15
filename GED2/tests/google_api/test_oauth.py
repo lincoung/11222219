@@ -1,5 +1,6 @@
 """src/google_api/oauth.py：token 存放位置的選擇、檔案權限、遠端判斷。不連 Google。"""
 
+import os
 import stat
 
 import pytest
@@ -51,8 +52,9 @@ def test_file_store_roundtrip_and_permissions(tmp_path):
     assert fs.load() is None
     fs.save('{"a": 1}')
     assert fs.load() == '{"a": 1}'
-    assert stat.S_IMODE(fs.path.stat().st_mode) == 0o600
-    assert stat.S_IMODE(fs.path.parent.stat().st_mode) == 0o700
+    if os.name != "nt":
+        assert stat.S_IMODE(fs.path.stat().st_mode) == 0o600
+        assert stat.S_IMODE(fs.path.parent.stat().st_mode) == 0o700
     fs.save('{"a": 2}')
     assert fs.load() == '{"a": 2}'
     assert [p.name for p in fs.path.parent.iterdir()] == ["token.json"]  # 沒有殘留暫存檔

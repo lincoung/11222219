@@ -123,6 +123,7 @@ bin/google_api_login.py work gmail --logout   # 只清除 Gmail
 
 每次執行會印出這次用的位置（`帳號 work／gmail：token 在 …`）。token 檔沒有加密，只靠檔案權限保護，所以一定放在專案目錄之外。
 每台機器各自登入一次，**不要在機器之間複製 token**。`logout` 會同時清除鑰匙圈與 token 檔。
+Windows 上建議使用 `token_store: auto`，讓程式優先使用 Windows 鑰匙圈；若改存檔案，檔案位於使用者家目錄的 `.config` 下，保護依賴 Windows 使用者資料夾權限，`chmod 600` 不適用。
 
 ### 在遠端主機（SSH、沒有桌面）登入
 

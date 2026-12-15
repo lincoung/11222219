@@ -40,7 +40,7 @@ brew install poppler          # task_gmail_bills 解析 PDF 需要 pdftotext
 |---|---|---|---|
 | `bin/package_clean_apple.sh [--dry-run] [--yes]` | 清除專案中的 AppleDouble `._*` 與 Finder `.DS_Store` 檔案；預設會先詢問確認 | 無 | 專案內檔案 |
 | `bin/google_api_login.py [帳號] [gmail\|drive]` | 列出各帳號登入狀態；登入或 `--logout` 某帳號的 Gmail／Drive | `etc/google_api.yaml` | 終端機、`~/.config/google_api/` |
-| `bin/task_gmail_latest.py [帳號]` | 列出最新 10 封信或搜尋信件並下載所選附件（預設 personal；VS Code 請用 Run Python File） | `etc/google_api.yaml` | `var/task_gmail_search/`、終端機 |
+| `bin/task_gmail_latest.py [帳號]` | 開啟 Gmail 桌面視窗，列出最新 10 封信、搜尋郵件並下載所選附件（預設 personal；`--cli` 可用舊介面） | `etc/google_api.yaml` | `var/task_gmail_search/`、桌面視窗 |
 | `bin/task_gmail_bills_list.py` | 只列出 Gmail 的帳單信，不下載也不改狀態（建議先跑這個確認設定） | `etc/task_gmail_bills.yaml` | 終端機 |
 | `bin/task_gmail_bills_fetch.py` | 下載並整理帳單 | `etc/task_gmail_bills.yaml` | `var/task_gmail_bills/<年-月>/` |
 | `bin/task_drive_sync_list.py [路徑] [-r]` | 列出 Drive 資料夾與 ID（唯讀），協助填設定檔；`--pairs` 檢查每一組 | `etc/task_drive_sync.yaml` | 終端機 |

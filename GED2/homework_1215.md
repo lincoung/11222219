@@ -61,13 +61,13 @@ if (-not (Test-Path .\etc\google_api.yaml)) {
 .\.venv\Scripts\python.exe .\bin\task_gmail_latest.py personal
 ```
 
-完成上述設定後，在 VS Code 開啟 `bin/task_gmail_latest.py`，按右上角「Run Python File」播放按鈕即可執行；預設使用 `personal` 帳號，不必輸入命令或參數。第一次執行會開啟 Google 登入頁面，完成授權後可在終端機選擇功能。請使用 Python 擴充套件的「Run Python File」，不要使用不支援互動輸入的 Code Runner 輸出面板。
+完成上述設定後，在 VS Code 開啟 `bin/task_gmail_latest.py`，按右上角「Run Python File」即可開啟桌面視窗；預設使用 `personal` 帳號，不必輸入命令或參數。第一次操作時若尚未登入，程式會開啟 Google 登入頁面，完成授權後回到視窗操作。請使用 Python 擴充套件的「Run Python File」，不要使用 Code Runner 執行選取文字。
 
-執行後選擇 `1` 列出最新 10 封信，或選擇 `2` 搜尋信件。搜尋模式會提示輸入關鍵字及 Gmail 搜尋條件，列出符合信件與附件；輸入附件編號（例如 `1,3`）下載選取項目，輸入 `all` 下載全部附件，直接按 Enter 則不下載。附件會存到 `var/task_gmail_search/`。
+視窗中點選「列出最新 10 封」顯示郵件；搜尋時輸入關鍵字或 Gmail 搜尋條件，再點「搜尋」。在附件清單中可多選要下載的檔案，點「下載選取附件」後，檔案會存到 `var/task_gmail_search/`。舊的互動式命令列介面仍可用 `--cli` 啟動。
 
 ## 作業一：列出最新的 10 封信
 
-使用 `bin/task_gmail_latest.py` 連接自己的 Gmail，選擇功能 `1` 後列出依收信時間排序最新的 10 封信。若信箱中不足 10 封，則列出所有可找到的信件。
+使用 `bin/task_gmail_latest.py` 連接自己的 Gmail，點選「列出最新 10 封」後，視窗會列出依收信時間排序的最新信件。若信箱中不足 10 封，則列出所有可找到的信件。
 
 每封信至少顯示：
 
@@ -82,14 +82,14 @@ if (-not (Test-Path .\etc\google_api.yaml)) {
 ## 作業二：以關鍵字搜尋信件並下載附件
 
 使用 Gmail 搜尋功能，以一個或多個關鍵字找出符合條件的信件，再下載搜尋結果中的附件。
-在 Windows 上使用 VS Code 執行 `bin/task_gmail_latest.py`，選擇功能 `2`，依提示輸入搜尋條件並選擇要下載的附件。
+在 Windows 上使用 VS Code 執行 `bin/task_gmail_latest.py`，在視窗中輸入搜尋條件並選擇要下載的附件。
 
 ### 操作步驟
 
-1. 選擇一個容易在自己信箱中找到的關鍵字，例如寄件者、主旨或信件內文中的詞語。
-2. 使用關鍵字搜尋信件，列出搜尋結果的收信日期、寄件者和主旨，確認結果符合搜尋條件。
-3. 找出搜尋結果中的附件，列出附件檔名。
-4. 將需要的附件下載到 GED 專案的 `var/` 目錄下，並確認檔案已成功寫入。
+1. 在視窗搜尋欄輸入容易在自己信箱中找到的關鍵字，例如寄件者、主旨或信件內文中的詞語，再點「搜尋」。
+2. 確認搜尋結果的收信日期、寄件者和主旨符合條件。
+3. 在附件清單中多選需要的檔案，再點「下載選取附件」。
+4. 確認檔案已下載至 GED 專案的 `var/task_gmail_search/`。
 
 Gmail 搜尋也可使用進階條件，例如：
 

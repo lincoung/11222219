@@ -31,9 +31,29 @@ def test_main_defaults_to_personal_and_uses_project_root(monkeypatch, capsys):
     monkeypatch.setattr(task_gmail_latest.os, "chdir", lambda path: seen.setdefault("cwd", path))
     monkeypatch.setattr("builtins.input", lambda prompt: "1")
 
-    assert task_gmail_latest.main([]) == 0
+    assert task_gmail_latest.main(["--cli"]) == 0
     assert seen == {"account": "personal", "cwd": PROJECT_ROOT}
     assert "信箱中沒有找到信件。" in capsys.readouterr().out
+
+
+def test_main_opens_desktop_app_by_default(monkeypatch):
+    seen = {}
+
+    class FakeRoot:
+        def mainloop(self):
+            seen["mainloop"] = True
+
+    root = FakeRoot()
+    monkeypatch.setattr(task_gmail_latest.tk, "Tk", lambda: root)
+    monkeypatch.setattr(
+        task_gmail_latest,
+        "GmailApp",
+        lambda app_root, account: seen.update(root=app_root, account=account),
+    )
+    monkeypatch.setattr(task_gmail_latest.os, "chdir", lambda path: None)
+
+    assert task_gmail_latest.main([]) == 0
+    assert seen == {"root": root, "account": "personal", "mainloop": True}
 
 
 def test_search_lists_and_downloads_selected_attachment(monkeypatch, tmp_path, capsys):
@@ -69,7 +89,7 @@ def test_search_lists_and_downloads_selected_attachment(monkeypatch, tmp_path, c
     monkeypatch.setattr(task_gmail_latest, "OUTPUT_DIR", tmp_path)
     monkeypatch.setattr("builtins.input", lambda prompt: next(inputs))
 
-    assert task_gmail_latest.main([]) == 0
+    assert task_gmail_latest.main(["--cli"]) == 0
     assert seen["query"] == "subject:report"
     assert (tmp_path / "report.pdf").read_bytes() == b"pdf-data"
     output = capsys.readouterr().out
